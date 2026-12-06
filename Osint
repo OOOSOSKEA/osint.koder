@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Матрица</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: black;
+        overflow: hidden; /* Убираем полосы прокрутки */
+    }
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<script>
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+
+    // Устанавливаем размер холста на весь экран
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Символы: цифры, латиница, кириллица и спецсимволы (как на твоем фото)
+    const symbols = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ!@#$%^&*()_+-=[]{}|;:',.<>/?".split('');
+    
+    const fontSize = 16; // Размер шрифта
+    const columns = canvas.width / fontSize; // Количество колонок
+    const drops = []; // Массив для хранения позиции капли в каждой колонке
+
+    // Изначально все капли начинаются с верха (или случайной высоты)
+    for (let x = 0; x < columns; x++) {
+        drops[x] = 1; 
+    }
+
+    // Функция отрисовки кадра
+    function draw() {
+        // Заливаем фон черным с небольшой прозрачностью (создает эффект шлейфа)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Цвет текста (белый и зеленый)
+        ctx.fillStyle = '#0F0'; // Ярко-зеленый
+        ctx.font = fontSize + 'px monospace';
+
+        // Проходимся по каждой колонке
+        for (let i = 0; i < drops.length; i++) {
+            // Выбираем случайный символ
+            const text = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            // Рисуем символ
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            // Если капля дошла до низа ИЛИ выпал случайный шанс (0.025), возвращаем её наверх
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+
+            // Двигаем каплю вниз
+            drops[i]++;
+        }
+    }
+
+    // Запускаем анимацию (30 кадров в секунду)
+    setInterval(draw, 33);
+
+    // Обновляем размер холста при повороте экрана телефона
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+</body>
+</html>
